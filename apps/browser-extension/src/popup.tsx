@@ -3,7 +3,7 @@ import ReactDOM from "react-dom/client";
 import { ExternalLink, PlugZap, Settings } from "lucide-react";
 import { Dashboard, formatCost, formatTokens } from "@ai-usage-bubble/ui";
 import type { UsageSummary } from "@ai-usage-bubble/core";
-import { loadSummary } from "./api.js";
+import { getLocalToken, loadSummary } from "./api.js";
 import { mockSummary } from "./mockSummary.js";
 import "./styles.css";
 
@@ -51,13 +51,19 @@ function Popup(): JSX.Element {
           <PlugZap className={connected ? "h-4 w-4 text-emerald-300" : "h-4 w-4 text-amber-300"} />
           <span className="truncate">{endpoint}</span>
         </div>
-        <button className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-zinc-100 hover:bg-white/15" onClick={() => chrome.tabs.create({ url: "http://127.0.0.1:1420/" })} type="button">
+        <button className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-zinc-100 hover:bg-white/15" onClick={openDashboard} type="button">
           <ExternalLink className="h-4 w-4" />
           Open local dashboard
         </button>
       </footer>
     </main>
   );
+}
+
+async function openDashboard(): Promise<void> {
+  const token = await getLocalToken();
+  const url = token ? `http://127.0.0.1:1420/?token=${encodeURIComponent(token)}` : "http://127.0.0.1:1420/";
+  await chrome.tabs.create({ url });
 }
 
 function Stat({ label, value }: { label: string; value: string }): JSX.Element {

@@ -1,8 +1,10 @@
 import os from "node:os";
 import path from "node:path";
 import {
+  csvCell,
   normalizeWithPricing,
   summarizeUsage,
+  usageEventHash,
   type ProviderAdapter,
   type UsageEvent,
   type UsageSummary
@@ -30,6 +32,8 @@ export class UsageCollector {
   private timer: NodeJS.Timeout | null = null;
   private lastScanAt: string | null = null;
   private scans = 0;
+  private readonly maxMemoryEvents = Number(process.env.AI_USAGE_ANALYTICS_MAX_MEMORY_EVENTS ?? 50000);
+  private readonly retentionDays = Number(process.env.AI_USAGE_ANALYTICS_RETENTION_DAYS ?? 30);
 
   constructor(
     private readonly scanIntervalMs = 5000,
@@ -83,8 +87,9 @@ export class UsageCollector {
     }
 
     for (const event of normalized) {
-      this.memoryEvents.set(eventKey(event), event);
+      this.memoryEvents.set(usageEventHash(event), event);
     }
+    this.evictMemoryEvents();
 
     this.scans += 1;
     this.lastScanAt = new Date().toISOString();
@@ -118,6 +123,7 @@ export class UsageCollector {
       "totalTokens",
       "estimatedCost",
       "contextWindowUsedPercent",
+      "quotaWindows",
       "rawSourceFile"
     ];
     const rows = this.events().map((event) => header.map((key) => csvCell(event[key as keyof UsageEvent])).join(","));
@@ -135,32 +141,37 @@ export class UsageCollector {
       errors: [...this.errors]
     };
   }
+
+  private evictMemoryEvents(): void {
+    if (this.memoryEvents.size === 0) {
+      return;
+    }
+
+    const cutoff = Date.now() - this.retentionDays * 24 * 60 * 60 * 1000;
+    for (const [key, event] of this.memoryEvents) {
+      if (new Date(event.timestamp).getTime() < cutoff) {
+        this.memoryEvents.delete(key);
+      }
+    }
+
+    const overflow = this.memoryEvents.size - this.maxMemoryEvents;
+    if (overflow <= 0) {
+      return;
+    }
+
+    const oldestKeys = [...this.memoryEvents.entries()]
+      .sort((a, b) => a[1].timestamp.localeCompare(b[1].timestamp))
+      .slice(0, overflow)
+      .map(([key]) => key);
+
+    for (const key of oldestKeys) {
+      this.memoryEvents.delete(key);
+    }
+  }
 }
 
 function defaultDbPath(): string {
   return path.join(os.homedir(), ".ai-usage-analytics", "usage.sqlite");
-}
-
-function eventKey(event: UsageEvent): string {
-  return [
-    event.provider,
-    event.rawSourceFile,
-    event.timestamp,
-    event.sessionId ?? "",
-    event.model ?? "",
-    event.inputTokens,
-    event.outputTokens,
-    event.cachedTokens,
-    event.totalTokens
-  ].join("|");
-}
-
-function csvCell(value: unknown): string {
-  if (value === null || value === undefined) {
-    return "";
-  }
-  const text = String(value);
-  return /[",\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 
 function stringError(error: unknown): string {

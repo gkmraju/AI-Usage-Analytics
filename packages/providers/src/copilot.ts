@@ -32,8 +32,9 @@ export class CopilotProvider implements ProviderAdapter {
     const outputTokens = numberValue(usage?.completion_tokens, usage?.output_tokens, usage?.outputTokens, row.outputTokens);
     const cachedTokens = numberValue(usage?.cached_tokens, usage?.cachedTokens, row.cachedTokens);
     const totalTokens = numberValue(usage?.total_tokens, usage?.totalTokens, row.totalTokens) || inputTokens + outputTokens + cachedTokens;
+    const timestamp = timestampValue(row.timestamp, row.time, row.createdAt);
 
-    if (totalTokens <= 0) {
+    if (totalTokens <= 0 || !timestamp) {
       return null;
     }
 
@@ -42,7 +43,7 @@ export class CopilotProvider implements ProviderAdapter {
       projectPath: projectFromFields(filePath, row.workspaceFolder, row.projectPath, nestedRecord(row, "data")?.workspaceFolder),
       sessionId: stringValue(row.sessionId, row.conversationId, nestedRecord(row, "data")?.sessionId),
       model: stringValue(row.model, nestedRecord(row, "data")?.model, row.modelName) ?? "default",
-      timestamp: timestampValue(row.timestamp, row.time, row.createdAt),
+      timestamp,
       inputTokens,
       outputTokens,
       cachedTokens,
@@ -63,13 +64,18 @@ export class CopilotProvider implements ProviderAdapter {
     const model = /model[:=]\s*([\w.-]+)/i.exec(line)?.[1] ?? "default";
     const sessionId = /(?:session|conversation)[:=]\s*([\w.-]+)/i.exec(line)?.[1] ?? null;
     const timestamp = /\d{4}-\d{2}-\d{2}T[^\s]+/.exec(line)?.[0];
+    const parsedTimestamp = timestampValue(timestamp);
+
+    if (!parsedTimestamp) {
+      return null;
+    }
 
     return {
       provider: this.id,
       projectPath: projectFromFields(filePath),
       sessionId,
       model,
-      timestamp: timestampValue(timestamp),
+      timestamp: parsedTimestamp,
       inputTokens: totalTokens,
       outputTokens: 0,
       cachedTokens: 0,

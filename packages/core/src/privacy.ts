@@ -1,4 +1,5 @@
 import path from "node:path";
+import os from "node:os";
 import type { PrivacyOptions, UsageEvent } from "./types.js";
 
 export const defaultPrivacyOptions: PrivacyOptions = {
@@ -25,7 +26,19 @@ export function redactPath(value: string | null): string | null {
     return value;
   }
 
-  const parsed = path.parse(value);
-  const folder = parsed.base || path.basename(value);
-  return folder ? `.../${folder}` : "...";
+  const normalized = path.normalize(value);
+  const home = path.normalize(os.homedir());
+  const lowerValue = normalized.toLowerCase();
+  const lowerHome = home.toLowerCase();
+
+  if (lowerValue === lowerHome) {
+    return "~";
+  }
+
+  if (lowerValue.startsWith(`${lowerHome}${path.sep}`)) {
+    return `~${normalized.slice(home.length)}`;
+  }
+
+  const root = path.parse(normalized).root;
+  return root ? normalized.replace(root, `${root}...${path.sep}`) : normalized;
 }

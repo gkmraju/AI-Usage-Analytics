@@ -36,7 +36,7 @@ export class ClaudeProvider implements ProviderAdapter {
       numberValue(usage?.cache_read_input_tokens, usage?.cacheReadInputTokens, row.cachedTokens);
     const totalTokens = numberValue(usage?.total_tokens, usage?.totalTokens, row.totalTokens) || inputTokens + outputTokens + cachedTokens;
 
-    if (totalTokens <= 0) {
+    if (totalTokens <= 0 || !timestamp) {
       return null;
     }
 

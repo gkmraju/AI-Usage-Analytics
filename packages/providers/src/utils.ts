@@ -77,14 +77,14 @@ export function nestedRecord(root: Record<string, unknown>, ...keys: string[]): 
   return isRecord(current) ? current : null;
 }
 
-export function timestampValue(...values: unknown[]): string {
+export function timestampValue(...values: unknown[]): string | null {
   const raw = stringValue(...values);
   if (!raw) {
-    return new Date().toISOString();
+    return null;
   }
 
   const date = new Date(raw);
-  return Number.isNaN(date.getTime()) ? new Date().toISOString() : date.toISOString();
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
 
 export function contextPercent(usedTokens: number, contextWindow: unknown, explicit?: unknown): number | null {

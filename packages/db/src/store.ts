@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import Database from "better-sqlite3";
 import type { Database as DatabaseType } from "better-sqlite3";
-import type { UsageEvent } from "@ai-usage-bubble/core";
+import { csvCell, usageEventHash, type UsageEvent } from "@ai-usage-bubble/core";
 
 export class UsageStore {
   private readonly db: DatabaseType;
@@ -34,7 +34,7 @@ export class UsageStore {
 
     const transaction = this.db.transaction((items: UsageEvent[]) => {
       for (const event of items) {
-        insert.run({ ...event, eventHash: eventHash(event), quotaWindowsJson: JSON.stringify(event.quotaWindows ?? []) });
+        insert.run({ ...event, eventHash: usageEventHash(event), quotaWindowsJson: JSON.stringify(event.quotaWindows ?? []) });
       }
     });
 
@@ -137,18 +137,6 @@ function nullableString(value: unknown): string | null {
   return typeof value === "string" && value.length > 0 ? value : null;
 }
 
-function csvCell(value: unknown): string {
-  if (value === null || value === undefined) {
-    return "";
-  }
-
-  const text = typeof value === "object" ? JSON.stringify(value) : String(value);
-  if (!/[",\n\r]/.test(text)) {
-    return text;
-  }
-  return `"${text.replaceAll('"', '""')}"`;
-}
-
 function parseQuotaWindows(value: unknown): UsageEvent["quotaWindows"] {
   if (typeof value !== "string" || !value) {
     return [];
@@ -159,18 +147,4 @@ function parseQuotaWindows(value: unknown): UsageEvent["quotaWindows"] {
   } catch {
     return [];
   }
-}
-
-function eventHash(event: UsageEvent): string {
-  return [
-    event.provider,
-    event.rawSourceFile,
-    event.timestamp,
-    event.sessionId ?? "",
-    event.model ?? "",
-    event.inputTokens,
-    event.outputTokens,
-    event.cachedTokens,
-    event.totalTokens
-  ].join("|");
 }

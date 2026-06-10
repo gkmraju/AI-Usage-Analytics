@@ -12,11 +12,21 @@ export async function setLocalEndpoint(localEndpoint: string): Promise<void> {
   await chrome.storage.sync.set({ localEndpoint });
 }
 
+export async function getLocalToken(): Promise<string> {
+  const stored = await chrome.storage.sync.get({ localToken: "" });
+  return typeof stored.localToken === "string" ? stored.localToken : "";
+}
+
+export async function setLocalToken(localToken: string): Promise<void> {
+  await chrome.storage.sync.set({ localToken });
+}
+
 export async function loadSummary(): Promise<{ summary: UsageSummary; connected: boolean; endpoint: string }> {
   const endpoint = await getLocalEndpoint();
+  const token = await getLocalToken();
   try {
     const response = await fetch(endpoint, {
-      headers: { Accept: "application/json" },
+      headers: token ? { Accept: "application/json", "X-AI-Usage-Token": token } : { Accept: "application/json" },
       cache: "no-store"
     });
     if (!response.ok) {

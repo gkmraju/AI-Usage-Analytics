@@ -39,7 +39,7 @@ async function loadSummary(): Promise<UsageSummary> {
   if (!("__TAURI_INTERNALS__" in window)) {
     try {
       const response = await fetch("http://127.0.0.1:43142/api/summary", {
-        headers: { Accept: "application/json" },
+        headers: localApiHeaders(),
         cache: "no-store"
       });
       if (!response.ok) {
@@ -52,4 +52,19 @@ async function loadSummary(): Promise<UsageSummary> {
   }
 
   return invoke<UsageSummary>("usage_summary");
+}
+
+function localApiHeaders(): HeadersInit {
+  const token = localApiToken();
+  return token ? { Accept: "application/json", "X-AI-Usage-Token": token } : { Accept: "application/json" };
+}
+
+function localApiToken(): string | null {
+  const queryToken = new URLSearchParams(window.location.search).get("token")?.trim();
+  if (queryToken) {
+    window.localStorage.setItem("aiUsageAnalyticsToken", queryToken);
+    window.history.replaceState(null, "", window.location.pathname);
+    return queryToken;
+  }
+  return window.localStorage.getItem("aiUsageAnalyticsToken");
 }

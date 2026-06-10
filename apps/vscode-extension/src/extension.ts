@@ -161,7 +161,7 @@ class DashboardProvider implements vscode.WebviewViewProvider {
 }
 
 function dashboardHtml(summary: UsageSummary, privacyMode: boolean): string {
-  const trend = summary.dailyTrend.map((day) => `<div class="bar" style="height:${Math.max(6, Math.min(100, day.totalTokens / 2000))}px" title="${day.date}: ${day.totalTokens} tokens"></div>`).join("");
+  const trend = summary.dailyTrend.map((day) => `<div class="bar" style="height:${barHeight(day.totalTokens)}px" title="${escapeHtml(day.date)}: ${finiteNumber(day.totalTokens)} tokens"></div>`).join("");
   const projects = summary.byProject.slice(0, 8).map((bucket) => row(bucket.key, bucket.totalTokens, bucket.estimatedCost)).join("");
   const providers = summary.byProvider.map((bucket) => row(bucket.key, bucket.totalTokens, bucket.estimatedCost)).join("");
   const models = summary.byModel.slice(0, 8).map((bucket) => row(bucket.key, bucket.totalTokens, bucket.estimatedCost)).join("");
@@ -229,6 +229,15 @@ function stat(label: string, value: string): string {
 
 function row(name: string, tokens: number, cost: number): string {
   return `<div class="row"><span class="name">${escapeHtml(name)}</span><span class="meta">${formatTokens(tokens)} · $${cost.toFixed(2)}</span></div>`;
+}
+
+function barHeight(totalTokens: number): number {
+  const value = finiteNumber(totalTokens);
+  return Math.max(6, Math.min(100, value / 2000));
+}
+
+function finiteNumber(value: number): number {
+  return Number.isFinite(value) ? value : 0;
 }
 
 function empty(): string {

@@ -72,8 +72,9 @@ export class CodexProvider implements ProviderAdapter {
     const outputTokens = numberValue(usage?.output_tokens, usage?.outputTokens, usage?.completion_tokens, row.outputTokens);
     const cachedTokens = numberValue(usage?.cached_tokens, usage?.cachedTokens, usage?.cached_input_tokens, row.cachedTokens);
     const totalTokens = numberValue(usage?.total_tokens, usage?.totalTokens, row.totalTokens) || inputTokens + outputTokens + cachedTokens;
+    const timestamp = timestampValue(row.timestamp, row.createdAt, payload?.timestamp);
 
-    if (totalTokens <= 0) {
+    if (totalTokens <= 0 || !timestamp) {
       return null;
     }
 
@@ -82,7 +83,7 @@ export class CodexProvider implements ProviderAdapter {
       projectPath: projectFromFields(filePath, row.cwd, row.projectPath, row.workspaceFolder, payload?.cwd),
       sessionId: stringValue(row.sessionId, row.session_id, row.conversationId, row.threadId, payload?.turn_id),
       model: stringValue(row.model, row.modelName, payload?.model),
-      timestamp: timestampValue(row.timestamp, row.createdAt, payload?.timestamp),
+      timestamp,
       inputTokens,
       outputTokens,
       cachedTokens,

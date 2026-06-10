@@ -106,7 +106,7 @@ pnpm dev
 Open:
 
 ```text
-http://127.0.0.1:1420/
+http://127.0.0.1:1420/?token=PASTE_LOCAL_TOKEN
 ```
 
 The UI reads live local summaries from:
@@ -115,12 +115,20 @@ The UI reads live local summaries from:
 http://127.0.0.1:43142/api/summary
 ```
 
+The local service writes an API token to:
+
+```text
+~/.ai-usage-analytics/token
+```
+
+Paste that token into the dashboard URL once. The browser preview stores it in local storage and removes it from the address bar.
+
 Useful local endpoints:
 
 - `http://127.0.0.1:43142/api/health`
-- `http://127.0.0.1:43142/api/summary`
-- `http://127.0.0.1:43142/api/events`
-- `http://127.0.0.1:43142/api/export.csv`
+- `http://127.0.0.1:43142/api/summary` with `Authorization: Bearer <token>` or `X-AI-Usage-Token`
+- `http://127.0.0.1:43142/api/events` with `Authorization: Bearer <token>` or `X-AI-Usage-Token`
+- `http://127.0.0.1:43142/api/export.csv` with `Authorization: Bearer <token>` or `X-AI-Usage-Token`
 
 ## Run The Desktop App
 
@@ -150,6 +158,8 @@ Load `apps/browser-extension/dist` as an unpacked extension:
 4. Select `apps/browser-extension/dist`.
 
 The browser extension is a companion UI. Browsers cannot safely read arbitrary local assistant logs, so the extension talks only to the local service at `127.0.0.1`.
+
+Open the extension options and paste the same token from `~/.ai-usage-analytics/token`. The token is stored in browser extension storage and sent only to the configured local endpoint.
 
 ## VS Code Extension
 
@@ -196,6 +206,7 @@ Unknown models fall back to the provider's configured default rate so cost remai
 - No hosted backend.
 - No prompt/code preview storage by default.
 - Browser extension only uses local endpoint permissions.
+- Local HTTP API binds to `127.0.0.1`, rejects non-local web origins, and requires a local token for usage data.
 - Local SQLite/cache files are ignored by Git.
 
 ## Current Caveats
