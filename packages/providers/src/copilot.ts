@@ -48,6 +48,7 @@ export class CopilotProvider implements ProviderAdapter {
       cachedTokens,
       totalTokens,
       contextWindowUsedPercent: contextPercent(totalTokens, row.contextWindow, row.contextWindowUsedPercent),
+      quotaWindows: [],
       rawSourceFile: filePath
     };
   }
@@ -74,6 +75,7 @@ export class CopilotProvider implements ProviderAdapter {
       cachedTokens: 0,
       totalTokens,
       contextWindowUsedPercent: null,
+      quotaWindows: [],
       rawSourceFile: filePath
     };
   }

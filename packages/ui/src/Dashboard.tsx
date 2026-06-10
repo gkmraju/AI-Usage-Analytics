@@ -1,4 +1,4 @@
-import { BarChart3, Database, Download, Gauge } from "lucide-react";
+import { BarChart3, BatteryMedium, CalendarClock, Database, Download, Gauge } from "lucide-react";
 import type React from "react";
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { UsageSummary } from "@ai-usage-bubble/core";
@@ -11,6 +11,9 @@ export interface DashboardProps {
 }
 
 export function Dashboard({ summary, onExportCsv, compact = false }: DashboardProps): JSX.Element {
+  const primaryQuota = summary.quotaWindows[0];
+  const weeklyQuota = summary.quotaWindows[1];
+
   return (
     <div className="min-h-full bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.22),transparent_28%),linear-gradient(135deg,#09090b,#101014_55%,#071012)] text-zinc-50">
       <main className="mx-auto grid w-full max-w-6xl gap-4 p-4">
@@ -27,11 +30,13 @@ export function Dashboard({ summary, onExportCsv, compact = false }: DashboardPr
           ) : null}
         </header>
 
-        <section className="grid gap-3 md:grid-cols-4">
+        <section className="grid gap-3 md:grid-cols-3 xl:grid-cols-6">
           <Stat icon={<Database className="h-4 w-4" />} label="Today" value={formatTokens(summary.tokensToday)} />
           <Stat icon={<BarChart3 className="h-4 w-4" />} label="This week" value={formatTokens(summary.tokensWeek)} />
-          <Stat icon={<Gauge className="h-4 w-4" />} label="Context" value={`${Math.round(summary.contextWindowUsedPercent ?? 0)}%`} />
+          <Stat icon={<Gauge className="h-4 w-4" />} label="Context" value={formatPercent(summary.contextWindowUsedPercent)} />
           <Stat icon={<Download className="h-4 w-4" />} label="Estimated cost" value={formatCost(summary.costToday)} />
+          <Stat icon={<BatteryMedium className="h-4 w-4" />} label={`${primaryQuota?.label ?? "Quota"} left`} value={formatPercent(primaryQuota?.remainingPercent ?? summary.remainingQuotaPercent)} />
+          <Stat icon={<CalendarClock className="h-4 w-4" />} label={`${weeklyQuota?.label ?? "Weekly"} left`} value={formatPercent(weeklyQuota?.remainingPercent ?? null)} />
         </section>
 
         <section className={`grid gap-4 ${compact ? "" : "lg:grid-cols-[1.4fr_1fr]"}`}>
@@ -120,4 +125,8 @@ function BucketList({ buckets }: { buckets: { key: string; totalTokens: number; 
       ))}
     </div>
   );
+}
+
+function formatPercent(value: number | null | undefined): string {
+  return value === null || value === undefined ? "n/a" : `${Math.round(value)}%`;
 }

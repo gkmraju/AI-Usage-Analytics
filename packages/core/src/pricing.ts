@@ -35,6 +35,7 @@ export function normalizeWithPricing(event: RawUsageEvent, config: PricingConfig
   return {
     ...event,
     totalTokens,
+    quotaWindows: event.quotaWindows ?? [],
     estimatedCost: event.estimatedCost ?? estimateCost({ ...event, totalTokens }, rate)
   };
 }

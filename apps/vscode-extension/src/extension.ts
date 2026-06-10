@@ -99,7 +99,7 @@ class UsageController implements vscode.Disposable {
 
   private refresh(): void {
     const summary = this.summary();
-    const quota = summary.remainingQuotaPercent === null ? "n/a" : `${Math.round(summary.remainingQuotaPercent)}% quota`;
+    const quota = statusQuotaText(summary);
     this.statusBar.text = `AI: ${formatTokens(summary.tokensToday)} tok · $${summary.costToday.toFixed(2)} · ${quota}`;
     this.dashboardProvider.refresh();
   }
@@ -165,6 +165,8 @@ function dashboardHtml(summary: UsageSummary, privacyMode: boolean): string {
   const projects = summary.byProject.slice(0, 8).map((bucket) => row(bucket.key, bucket.totalTokens, bucket.estimatedCost)).join("");
   const providers = summary.byProvider.map((bucket) => row(bucket.key, bucket.totalTokens, bucket.estimatedCost)).join("");
   const models = summary.byModel.slice(0, 8).map((bucket) => row(bucket.key, bucket.totalTokens, bucket.estimatedCost)).join("");
+  const primaryQuota = summary.quotaWindows[0];
+  const weeklyQuota = summary.quotaWindows[1];
 
   return `<!doctype html>
   <html>
@@ -192,7 +194,8 @@ function dashboardHtml(summary: UsageSummary, privacyMode: boolean): string {
         <section class="grid">
           ${stat("Today", `${formatTokens(summary.tokensToday)} tok`)}
           ${stat("Cost", `$${summary.costToday.toFixed(2)}`)}
-          ${stat("Quota left", summary.remainingQuotaPercent === null ? "n/a" : `${Math.round(summary.remainingQuotaPercent)}%`)}
+          ${stat(`${primaryQuota?.label ?? "Quota"} left`, quotaValue(primaryQuota?.remainingPercent ?? summary.remainingQuotaPercent))}
+          ${stat(`${weeklyQuota?.label ?? "Weekly"} left`, quotaValue(weeklyQuota?.remainingPercent ?? null))}
           ${stat("Context", summary.contextWindowUsedPercent === null ? "n/a" : `${Math.round(summary.contextWindowUsedPercent)}%`)}
         </section>
         <section class="card"><div class="label">Daily trend</div><div class="bars">${trend}</div></section>
@@ -204,6 +207,20 @@ function dashboardHtml(summary: UsageSummary, privacyMode: boolean): string {
       </main>
     </body>
   </html>`;
+}
+
+function statusQuotaText(summary: UsageSummary): string {
+  if (summary.quotaWindows.length > 0) {
+    return summary.quotaWindows
+      .slice(0, 2)
+      .map((window) => `${window.label} ${Math.round(window.remainingPercent ?? 0)}%`)
+      .join(" · ");
+  }
+  return summary.remainingQuotaPercent === null ? "n/a" : `${Math.round(summary.remainingQuotaPercent)}% quota`;
+}
+
+function quotaValue(value: number | null | undefined): string {
+  return value === null || value === undefined ? "n/a" : `${Math.round(value)}%`;
 }
 
 function stat(label: string, value: string): string {

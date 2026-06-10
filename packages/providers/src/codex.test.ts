@@ -58,7 +58,13 @@ describe("CodexProvider", () => {
               total_tokens: 7200
             },
             model_context_window: 200000
-          }
+          },
+          rate_limits: [
+            {
+              primary: { used_percent: 58, window_minutes: 300, resets_at: 1781074716 },
+              secondary: { used_percent: 52, window_minutes: 10080, resets_at: 1781144501 }
+            }
+          ]
         }
       }),
       "/home/me/.codex/sessions/2026/06/10/session.jsonl"
@@ -73,5 +79,9 @@ describe("CodexProvider", () => {
       totalTokens: 1750
     });
     expect(event?.contextWindowUsedPercent).toBe(0.9);
+    expect(event?.quotaWindows).toEqual([
+      { label: "5h", usedPercent: 58, remainingPercent: 42, resetsAt: "2026-06-10T06:58:36.000Z", windowMinutes: 300 },
+      { label: "Weekly", usedPercent: 52, remainingPercent: 48, resetsAt: "2026-06-11T02:21:41.000Z", windowMinutes: 10080 }
+    ]);
   });
 });

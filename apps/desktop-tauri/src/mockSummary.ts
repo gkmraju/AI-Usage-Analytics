@@ -8,6 +8,10 @@ export const mockSummary: UsageSummary = {
   quotaUsedPercent: 38,
   remainingQuotaPercent: 62,
   contextWindowUsedPercent: 42,
+  quotaWindows: [
+    { label: "5h", usedPercent: 58, remainingPercent: 42, resetsAt: null, windowMinutes: 300 },
+    { label: "Weekly", usedPercent: 52, remainingPercent: 48, resetsAt: null, windowMinutes: 10080 }
+  ],
   byProject: [
     { key: "Project_AITokenLife", totalTokens: 86000, estimatedCost: 1.62, events: 12 },
     { key: "docs-site", totalTokens: 26000, estimatedCost: 0.48, events: 6 },

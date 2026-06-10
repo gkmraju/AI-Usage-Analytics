@@ -14,6 +14,7 @@ export function redactEvent(event: UsageEvent, options: PrivacyOptions = default
 
   return {
     ...event,
+    quotaWindows: event.quotaWindows,
     projectPath: options.redactPaths ? redactPath(event.projectPath) : event.projectPath,
     rawSourceFile: options.redactPaths ? redactPath(event.rawSourceFile) ?? "" : event.rawSourceFile
   };

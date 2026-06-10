@@ -12,15 +12,19 @@ export function summarizeUsage(events: UsageEvent[], pricing: PricingConfig, now
   const monthEvents = sorted.filter((event) => new Date(event.timestamp) >= monthStart);
   const quotaUsed = quotaUsedPercent(monthEvents, pricing);
   const latestContext = [...sorted].reverse().find((event) => event.contextWindowUsedPercent !== null)?.contextWindowUsedPercent ?? null;
+  const quotaWindows = [...sorted].reverse().find((event) => event.quotaWindows?.length)?.quotaWindows ?? [];
+  const providerRemaining = quotaWindows[0]?.remainingPercent ?? null;
+  const providerUsed = quotaWindows[0]?.usedPercent ?? null;
 
   return {
     tokensToday: tokenSum(todayEvents),
     tokensWeek: tokenSum(weekEvents),
     tokensMonth: tokenSum(monthEvents),
     costToday: costSum(todayEvents),
-    quotaUsedPercent: quotaUsed,
-    remainingQuotaPercent: quotaUsed === null ? null : clampPercent(100 - quotaUsed),
+    quotaUsedPercent: providerUsed ?? quotaUsed,
+    remainingQuotaPercent: providerRemaining ?? (quotaUsed === null ? null : clampPercent(100 - quotaUsed)),
     contextWindowUsedPercent: latestContext,
+    quotaWindows,
     byProject: bucketBy(sorted, (event) => event.projectPath ?? "Unknown project"),
     byProvider: bucketBy(sorted, (event) => event.provider),
     byModel: bucketBy(sorted, (event) => event.model ?? "Unknown model"),
@@ -54,11 +58,14 @@ function bucketBy(events: UsageEvent[], keyer: (event: UsageEvent) => string): M
 }
 
 function dailyTrend(events: UsageEvent[]): UsageSummary["dailyTrend"] {
-  return bucketBy(events, (event) => event.timestamp.slice(0, 10)).map((bucket) => ({
-    date: bucket.key,
-    totalTokens: bucket.totalTokens,
-    estimatedCost: bucket.estimatedCost
-  }));
+  const byDate = bucketBy(events, (event) => event.timestamp.slice(0, 10));
+  return byDate
+    .map((bucket) => ({
+      date: bucket.key,
+      totalTokens: bucket.totalTokens,
+      estimatedCost: bucket.estimatedCost
+    }))
+    .sort((a, b) => a.date.localeCompare(b.date));
 }
 
 function sessionMetrics(events: UsageEvent[]): SessionMetric[] {

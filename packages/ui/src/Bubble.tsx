@@ -12,6 +12,7 @@ export interface BubbleProps {
 export function Bubble({ summary, expanded, onToggle }: BubbleProps): JSX.Element {
   const quota = summary.remainingQuotaPercent ?? 100;
   const context = summary.contextWindowUsedPercent ?? 0;
+  const quotaText = formatQuotaWindows(summary.quotaWindows, quota);
 
   return (
     <motion.button
@@ -31,7 +32,7 @@ export function Bubble({ summary, expanded, onToggle }: BubbleProps): JSX.Elemen
             AI {Math.round(context)}% · {formatCost(summary.costToday)}
           </div>
           <div className="truncate text-xs text-zinc-300">
-            {formatTokens(summary.tokensToday)} tok today · {Math.round(quota)}% quota left
+            {formatTokens(summary.tokensToday)} tok today · {quotaText}
           </div>
         </div>
         <ChevronDown className={`h-4 w-4 text-zinc-300 transition ${expanded ? "rotate-180" : ""}`} />
@@ -60,4 +61,14 @@ function MiniStat({ label, value }: { label: string; value: string }): JSX.Eleme
       <div className="text-[11px] uppercase tracking-wide text-zinc-400">{label}</div>
     </div>
   );
+}
+
+function formatQuotaWindows(windows: { label: string; remainingPercent: number | null }[], fallback: number): string {
+  if (windows.length > 0) {
+    return windows
+      .slice(0, 2)
+      .map((window) => `${window.label} ${Math.round(window.remainingPercent ?? 0)}% left`)
+      .join(" · ");
+  }
+  return `${Math.round(fallback)}% quota left`;
 }

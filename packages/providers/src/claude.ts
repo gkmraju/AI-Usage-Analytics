@@ -51,6 +51,7 @@ export class ClaudeProvider implements ProviderAdapter {
       cachedTokens,
       totalTokens,
       contextWindowUsedPercent: contextPercent(totalTokens, row.contextWindow, row.contextWindowUsedPercent),
+      quotaWindows: [],
       rawSourceFile: filePath
     };
   }

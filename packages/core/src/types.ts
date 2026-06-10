@@ -12,6 +12,7 @@ export interface UsageEvent {
   totalTokens: number;
   estimatedCost: number;
   contextWindowUsedPercent: number | null;
+  quotaWindows: QuotaWindow[];
   rawSourceFile: string;
 }
 
@@ -43,12 +44,21 @@ export interface UsageSummary {
   quotaUsedPercent: number | null;
   remainingQuotaPercent: number | null;
   contextWindowUsedPercent: number | null;
+  quotaWindows: QuotaWindow[];
   byProject: MetricBucket[];
   byProvider: MetricBucket[];
   byModel: MetricBucket[];
   dailyTrend: DailyMetric[];
   sessions: SessionMetric[];
   updatedAt: string;
+}
+
+export interface QuotaWindow {
+  label: string;
+  usedPercent: number | null;
+  remainingPercent: number | null;
+  resetsAt: string | null;
+  windowMinutes: number | null;
 }
 
 export interface MetricBucket {

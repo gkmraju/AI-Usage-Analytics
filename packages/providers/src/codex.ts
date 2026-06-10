@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { ProviderAdapter, RawUsageEvent } from "@ai-usage-bubble/core";
-import { appDataRoots, contextPercent, discoverByPatterns, homeDir, nestedRecord, numberValue, projectFromFields, safeJson, stringValue, timestampValue } from "./utils.js";
+import type { ProviderAdapter, QuotaWindow, RawUsageEvent } from "@ai-usage-bubble/core";
+import { appDataRoots, contextPercent, discoverByPatterns, homeDir, isRecord, nestedRecord, numberValue, projectFromFields, safeJson, stringValue, timestampValue } from "./utils.js";
 
 export interface CodexProviderOptions {
   logRoots?: string[];
@@ -88,9 +88,66 @@ export class CodexProvider implements ProviderAdapter {
       cachedTokens,
       totalTokens,
       contextWindowUsedPercent: contextPercent(totalTokens, tokenInfo?.model_context_window ?? row.contextWindowTokens, row.contextWindowUsedPercent),
+      quotaWindows: parseQuotaWindows(payload?.rate_limits),
       rawSourceFile: filePath
     };
   }
 }
 
 export const codexProvider = new CodexProvider();
+
+function parseQuotaWindows(value: unknown): QuotaWindow[] {
+  const items = Array.isArray(value) ? value : isRecord(value) ? [value] : [];
+  if (items.length === 0) {
+    return [];
+  }
+
+  const windows: QuotaWindow[] = [];
+
+  for (const item of items) {
+    if (!isRecord(item)) {
+      continue;
+    }
+    const primary = isRecord(item.primary) ? item.primary : null;
+    const secondary = isRecord(item.secondary) ? item.secondary : null;
+
+    if (primary) {
+      windows.push(toQuotaWindow(primary, "5h"));
+    }
+    if (secondary) {
+      windows.push(toQuotaWindow(secondary, "Weekly"));
+    }
+  }
+
+  return windows;
+}
+
+function toQuotaWindow(value: Record<string, unknown>, fallbackLabel: string): QuotaWindow {
+  const usedPercent = numberValue(value.used_percent, value.usedPercent);
+  const windowMinutes = numberValue(value.window_minutes, value.windowMinutes) || null;
+  const resetsAtRaw = numberValue(value.resets_at, value.resetsAt);
+
+  return {
+    label: quotaLabel(windowMinutes, fallbackLabel),
+    usedPercent,
+    remainingPercent: Math.max(0, Math.min(100, Math.round((100 - usedPercent) * 10) / 10)),
+    resetsAt: resetsAtRaw > 0 ? new Date(resetsAtRaw * 1000).toISOString() : null,
+    windowMinutes
+  };
+}
+
+function quotaLabel(windowMinutes: number | null, fallbackLabel: string): string {
+  if (windowMinutes === 300) {
+    return "5h";
+  }
+  if (windowMinutes === 10080) {
+    return "Weekly";
+  }
+  if (windowMinutes && windowMinutes < 1440) {
+    return `${Math.round(windowMinutes / 60)}h`;
+  }
+  if (windowMinutes) {
+    return `${Math.round(windowMinutes / 1440)}d`;
+  }
+  return fallbackLabel;
+}

@@ -24,17 +24,17 @@ export class UsageStore {
       INSERT OR IGNORE INTO usage_events (
         event_hash, provider, project_path, session_id, model, timestamp,
         input_tokens, output_tokens, cached_tokens, total_tokens, estimated_cost,
-        context_window_used_percent, raw_source_file
+        context_window_used_percent, quota_windows, raw_source_file
       ) VALUES (
         @eventHash, @provider, @projectPath, @sessionId, @model, @timestamp,
         @inputTokens, @outputTokens, @cachedTokens, @totalTokens, @estimatedCost,
-        @contextWindowUsedPercent, @rawSourceFile
+        @contextWindowUsedPercent, @quotaWindowsJson, @rawSourceFile
       )
     `);
 
     const transaction = this.db.transaction((items: UsageEvent[]) => {
       for (const event of items) {
-        insert.run({ ...event, eventHash: eventHash(event) });
+        insert.run({ ...event, eventHash: eventHash(event), quotaWindowsJson: JSON.stringify(event.quotaWindows ?? []) });
       }
     });
 
@@ -69,6 +69,7 @@ export class UsageStore {
       "totalTokens",
       "estimatedCost",
       "contextWindowUsedPercent",
+      "quotaWindows",
       "rawSourceFile"
     ];
     const rows = this.allEvents().map((event) => header.map((key) => csvCell(event[key as keyof UsageEvent])).join(","));
@@ -95,6 +96,7 @@ export class UsageStore {
         total_tokens INTEGER NOT NULL,
         estimated_cost REAL NOT NULL,
         context_window_used_percent REAL,
+        quota_windows TEXT,
         raw_source_file TEXT NOT NULL,
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
       );
@@ -104,6 +106,11 @@ export class UsageStore {
       CREATE INDEX IF NOT EXISTS idx_usage_events_project ON usage_events(project_path);
       CREATE INDEX IF NOT EXISTS idx_usage_events_session ON usage_events(session_id);
     `);
+
+    const columns = this.db.prepare("PRAGMA table_info(usage_events)").all() as { name: string }[];
+    if (!columns.some((column) => column.name === "quota_windows")) {
+      this.db.exec("ALTER TABLE usage_events ADD COLUMN quota_windows TEXT");
+    }
   }
 }
 
@@ -121,6 +128,7 @@ function rowToEvent(row: unknown): UsageEvent {
     totalTokens: Number(item.total_tokens),
     estimatedCost: Number(item.estimated_cost),
     contextWindowUsedPercent: item.context_window_used_percent === null ? null : Number(item.context_window_used_percent),
+    quotaWindows: parseQuotaWindows(item.quota_windows),
     rawSourceFile: String(item.raw_source_file)
   };
 }
@@ -134,11 +142,23 @@ function csvCell(value: unknown): string {
     return "";
   }
 
-  const text = String(value);
+  const text = typeof value === "object" ? JSON.stringify(value) : String(value);
   if (!/[",\n\r]/.test(text)) {
     return text;
   }
   return `"${text.replaceAll('"', '""')}"`;
+}
+
+function parseQuotaWindows(value: unknown): UsageEvent["quotaWindows"] {
+  if (typeof value !== "string" || !value) {
+    return [];
+  }
+  try {
+    const parsed: unknown = JSON.parse(value);
+    return Array.isArray(parsed) ? (parsed as UsageEvent["quotaWindows"]) : [];
+  } catch {
+    return [];
+  }
 }
 
 function eventHash(event: UsageEvent): string {
