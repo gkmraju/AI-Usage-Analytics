@@ -1,19 +1,36 @@
 # AI Usage Analytics
 
-**Local-first analytics for AI coding assistants.** Track estimated token usage, cost, quota, context pressure, and project-level activity from Codex, Claude Code, and GitHub Copilot without sending logs anywhere.
+**Local-first usage analytics for AI coding assistants.**
 
-![License](https://img.shields.io/badge/license-MIT-0ea5e9)
-![Local first](https://img.shields.io/badge/privacy-local--first-22c55e)
-![No telemetry](https://img.shields.io/badge/telemetry-none-111827)
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
+Track estimated tokens, cost, quota balance, context usage, sessions, and project-level AI activity from Codex, Claude Code, and GitHub Copilot without sending your logs to any server.
 
-> Cost and quota are estimates based on local logs and configured rates. Official billing may differ.
+[![MIT License](https://img.shields.io/badge/license-MIT-0ea5e9)](LICENSE)
+![Local First](https://img.shields.io/badge/privacy-local--first-22c55e)
+![No Telemetry](https://img.shields.io/badge/telemetry-none-111827)
+![TypeScript Strict](https://img.shields.io/badge/TypeScript-strict-3178c6)
+![Desktop + IDE + Browser](https://img.shields.io/badge/surfaces-desktop%20%7C%20VS%20Code%20%7C%20browser-8b5cf6)
 
-## Why This Exists
+> Cost, token, context, and quota values are estimates derived from local logs and configured rates unless a provider exposes official local usage metadata. Official billing may differ.
 
-AI coding tools are becoming part of the developer workstation, but usage is scattered across sessions, logs, providers, and projects. AI Usage Analytics turns those local traces into one private dashboard you can actually understand.
+## Why It Matters
 
-No cloud account. No hosted backend. No prompt/code previews by default.
+AI coding assistants are now part of the workstation, but usage is scattered across local sessions, debug logs, provider UIs, and projects. AI Usage Analytics gives developers a private, real-time control panel for understanding where their AI time, tokens, and budgets are going.
+
+No hosted backend. No telemetry. No prompt or code preview collection by default.
+
+## What It Shows
+
+| Metric | Description |
+| --- | --- |
+| Tokens today, week, month | Aggregated from local assistant logs |
+| Estimated cost | Based on editable pricing in `config/pricing.json` |
+| Codex balance left | Reads local Codex `5h` and `Weekly` remaining windows when available |
+| Context window usage | Shows current context pressure from local usage metadata |
+| Project leaderboard | See which workspaces consume the most AI usage |
+| Provider and model breakdown | Compare Codex, Claude Code, Copilot, and model families |
+| Session history | Track usage across local assistant sessions |
+| Daily trend chart | Chronological chart with current dates included |
+| CSV / JSON export | Export local usage data for your own analysis |
 
 ## Screenshots
 
@@ -21,16 +38,15 @@ No cloud account. No hosted backend. No prompt/code previews by default.
 
 ![VS Code dashboard placeholder](docs/screenshots/vscode-dashboard-placeholder.svg)
 
-## What You Get
+## Surfaces
 
-- Floating Tauri desktop panel with compact and expanded dashboard states.
-- VS Code status bar: `AI: 124k tok | $2.40 | 38% quota`.
-- VS Code sidebar dashboard and CSV export.
-- Chromium browser extension popup for Chrome, Edge, Brave, Comet, and compatible browsers.
-- Claude Code, GitHub Copilot Chat, and configurable Codex provider adapters.
-- SQLite local cache.
-- Daily trend, project leaderboard, provider/model breakdowns, session history, context usage, and quota estimates.
-- Mock logs and parser unit tests.
+| Surface | Status | Purpose |
+| --- | --- | --- |
+| Local collector service | Working MVP | Reads local logs and exposes `127.0.0.1` API |
+| Browser preview | Working MVP | Opens dashboard in Chrome, Edge, Brave, Comet, Firefox, etc. |
+| Tauri desktop app | MVP shell | Floating desktop panel, requires Rust/Tauri prerequisites |
+| VS Code extension | Working MVP | Status bar, sidebar dashboard, reset/export/privacy commands |
+| Chromium browser extension | Working MVP | Toolbar popup that connects to the local service |
 
 ## Architecture
 
@@ -38,9 +54,9 @@ No cloud account. No hosted backend. No prompt/code previews by default.
 Local assistant logs
   -> provider adapters
   -> normalized usage events
-  -> pricing and quota estimates
-  -> local SQLite
-  -> desktop app, VS Code extension, browser extension
+  -> local collector service
+  -> SQLite or in-memory fallback
+  -> desktop UI, VS Code, browser preview, browser extension
 ```
 
 ```text
@@ -70,17 +86,17 @@ pnpm typecheck
 pnpm test
 ```
 
-If pnpm is not globally available yet, use `corepack pnpm <command>`.
+If `pnpm` is not globally available, use `corepack pnpm <command>`.
 
-## Run The Browser Preview
+## Run Realtime Dashboard In Any Browser
 
-Start the local collector in one terminal:
+Terminal 1:
 
 ```bash
 pnpm dev:service
 ```
 
-Start the UI preview in another terminal:
+Terminal 2:
 
 ```bash
 cd apps/desktop-tauri
@@ -93,9 +109,13 @@ Open:
 http://127.0.0.1:1420/
 ```
 
-This runs in any local browser on the same machine. When the collector is online, the preview reads live summaries from `http://127.0.0.1:43142/api/summary`; otherwise it falls back to mock preview data.
+The UI reads live local summaries from:
 
-Local API endpoints:
+```text
+http://127.0.0.1:43142/api/summary
+```
+
+Useful local endpoints:
 
 - `http://127.0.0.1:43142/api/health`
 - `http://127.0.0.1:43142/api/summary`
@@ -108,13 +128,15 @@ Local API endpoints:
 pnpm dev:desktop
 ```
 
-Tauri requires Rust/Cargo and platform WebView prerequisites. On Windows, install Rust first:
+Tauri requires Rust/Cargo and platform WebView prerequisites. On Windows:
 
 ```powershell
 winget install Rustlang.Rustup
 ```
 
-## Build The Browser Extension
+## Browser Extension
+
+Build:
 
 ```bash
 pnpm build:browser
@@ -127,9 +149,11 @@ Load `apps/browser-extension/dist` as an unpacked extension:
 3. Choose **Load unpacked**.
 4. Select `apps/browser-extension/dist`.
 
-The browser extension is a companion UI. Browser extensions cannot safely read arbitrary local log files, so it reads from a local endpoint when the local service is running and falls back to mock preview data otherwise.
+The browser extension is a companion UI. Browsers cannot safely read arbitrary local assistant logs, so the extension talks only to the local service at `127.0.0.1`.
 
-## Build The VS Code Extension
+## VS Code Extension
+
+Build:
 
 ```bash
 pnpm compile:vscode
@@ -143,17 +167,19 @@ Commands:
 - `AI Usage: Export CSV`
 - `AI Usage: Privacy Mode`
 
-## Provider Log Discovery
+## Provider Support
 
-- Claude Code: searches `.claude` under the current user home and common `projects` / `sessions` folders.
-- GitHub Copilot Chat: searches VS Code logs under platform-specific application data folders for files such as `GitHub.copilot-chat/main.jsonl`.
-- Codex: adapter-based and configurable. Defaults search `.codex/logs` and `.codex/sessions` under the current user home.
+| Provider | MVP support |
+| --- | --- |
+| Codex / Codex Desktop | Parses local session JSONL token events and quota windows |
+| Claude Code | Discovers `.claude` JSONL/session logs and normalizes usage events |
+| GitHub Copilot Chat | Parses VS Code Copilot Chat debug JSONL/text logs where available |
 
-No user path is hardcoded. Discovery is built from environment and home-directory APIs.
+Known local paths are discovered from the current user profile and platform application data folders. No personal path is hardcoded.
 
 ## Pricing
 
-Edit [config/pricing.json](config/pricing.json) to change rates, quotas, and budgets:
+Edit [config/pricing.json](config/pricing.json):
 
 - `inputPerMillion`
 - `outputPerMillion`
@@ -161,14 +187,31 @@ Edit [config/pricing.json](config/pricing.json) to change rates, quotas, and bud
 - `monthlyQuotaTokens`
 - `dailyBudget`
 
+Unknown models fall back to the provider's configured default rate so cost remains visible as an estimate.
+
 ## Privacy Promise
 
 - Local logs stay local.
-- No telemetry.
+- No telemetry client.
 - No hosted backend.
-- Prompt and code previews are disabled by default.
-- Local SQLite files are ignored by Git.
-- Browser extension permissions are limited to local endpoints and extension storage.
+- No prompt/code preview storage by default.
+- Browser extension only uses local endpoint permissions.
+- Local SQLite/cache files are ignored by Git.
+
+## Current Caveats
+
+- `better-sqlite3` needs native install scripts enabled. If native bindings are unavailable, the collector falls back to in-memory storage.
+- Provider log formats can change. Adapters are intentionally modular so new formats can be added quickly.
+- Cost and quota calculations are estimates unless the provider exposes official local usage metadata.
+
+## Contributing
+
+Pull requests are welcome. Good first areas:
+
+- Add provider fixtures for more Codex, Claude Code, and Copilot log variants.
+- Improve pricing presets.
+- Add packaged desktop installers.
+- Add richer chart filters and date range controls.
 
 ## License
 
