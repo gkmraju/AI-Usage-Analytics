@@ -1,0 +1,30 @@
+{
+  "name": "ai-usage-bubble-browser-extension",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Chromium browser companion extension for AI Usage Analytics.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && vite build",
+    "dev": "vite build --watch"
+  },
+  "dependencies": {
+    "@ai-usage-bubble/core": "workspace:*",
+    "@ai-usage-bubble/ui": "workspace:*",
+    "@vitejs/plugin-react": "^4.3.4",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "recharts": "^2.14.1"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.287",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3"
+  }
+}

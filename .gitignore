@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Builds
+dist/
+out/
+build/
+*.tsbuildinfo
+*.vsix
+
+# Tauri/Rust
+target/
+apps/desktop-tauri/src-tauri/target/
+
+# Local runtime data
+.ai-usage-analytics/
+.ai-usage-bubble/
+ai-usage-analytics.sqlite
+ai-usage-analytics.sqlite-*
+ai-usage-bubble.sqlite
+ai-usage-bubble.sqlite-*
+*.local.json
+
+# Editor/OS
+.DS_Store
+Thumbs.db
+.vscode-test/
+.idea/

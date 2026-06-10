@@ -1,0 +1,26 @@
+{
+  "name": "ai-usage-bubble-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-first real-time AI coding assistant usage analytics for desktop, VS Code, and browsers.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@9.12.3",
+  "scripts": {
+    "build": "corepack pnpm -r build",
+    "typecheck": "tsc -b",
+    "test": "vitest run",
+    "dev:service": "corepack pnpm --filter ai-usage-analytics-local-service dev",
+    "build:service": "corepack pnpm --filter ai-usage-analytics-local-service build",
+    "dev:desktop": "corepack pnpm --filter @ai-usage-bubble/desktop-tauri tauri dev",
+    "build:desktop": "corepack pnpm --filter @ai-usage-bubble/desktop-tauri tauri build",
+    "build:browser": "corepack pnpm --filter ai-usage-bubble-browser-extension build",
+    "compile:vscode": "corepack pnpm --filter ai-usage-bubble-vscode compile",
+    "package:vscode": "corepack pnpm --filter ai-usage-bubble-vscode package"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.1",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

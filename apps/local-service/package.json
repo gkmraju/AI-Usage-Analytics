@@ -1,0 +1,22 @@
+{
+  "name": "ai-usage-analytics-local-service",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-only usage collector API for AI Usage Analytics.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx src/server.ts",
+    "start": "node dist/server.js"
+  },
+  "dependencies": {
+    "@ai-usage-bubble/core": "workspace:*",
+    "@ai-usage-bubble/db": "workspace:*",
+    "@ai-usage-bubble/providers": "workspace:*",
+    "tsx": "^4.19.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.1",
+    "typescript": "^5.7.2"
+  }
+}

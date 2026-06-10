@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "AI Usage Analytics",
+  "description": "Local-first AI usage analytics companion for Chrome, Edge, Brave, Comet, and other Chromium browsers.",
+  "version": "0.1.0",
+  "action": {
+    "default_title": "AI Usage Analytics",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "assets/background.js",
+    "type": "module"
+  },
+  "options_page": "options.html",
+  "permissions": ["storage"],
+  "host_permissions": ["http://127.0.0.1/*", "http://localhost/*"],
+  "icons": {
+    "16": "icons/icon-16.svg",
+    "32": "icons/icon-32.svg",
+    "128": "icons/icon-128.svg"
+  }
+}

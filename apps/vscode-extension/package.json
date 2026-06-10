@@ -1,0 +1,91 @@
+{
+  "name": "ai-usage-bubble-vscode",
+  "displayName": "AI Usage Analytics",
+  "description": "Local-first AI coding assistant usage analytics for Claude Code, Copilot Chat, and Codex.",
+  "version": "0.1.0",
+  "publisher": "ai-usage-bubble",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": ["Other", "Visualization"],
+  "activationEvents": ["onStartupFinished", "onCommand:aiUsage.openDashboard"],
+  "main": "./dist/extension.cjs",
+  "contributes": {
+    "commands": [
+      {
+        "command": "aiUsage.openDashboard",
+        "title": "AI Usage: Open Dashboard"
+      },
+      {
+        "command": "aiUsage.resetCache",
+        "title": "AI Usage: Reset Local Cache"
+      },
+      {
+        "command": "aiUsage.exportCsv",
+        "title": "AI Usage: Export CSV"
+      },
+      {
+        "command": "aiUsage.privacyMode",
+        "title": "AI Usage: Privacy Mode"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "aiUsageBubble",
+          "title": "AI Usage",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "aiUsageBubble": [
+        {
+          "id": "aiUsage.dashboard",
+          "name": "Dashboard",
+          "type": "webview"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "AI Usage Analytics",
+      "properties": {
+        "aiUsageBubble.privacyMode": {
+          "type": "boolean",
+          "default": true,
+          "description": "Redact local paths in dashboard views and avoid prompt/code previews."
+        },
+        "aiUsageBubble.scanIntervalMs": {
+          "type": "number",
+          "default": 10000,
+          "minimum": 2000,
+          "description": "How often to scan local provider logs."
+        },
+        "aiUsageBubble.codexLogRoots": {
+          "type": "array",
+          "default": [],
+          "items": { "type": "string" },
+          "description": "Optional Codex log roots for adapter-based log support."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p tsconfig.json && node esbuild.mjs",
+    "watch": "tsc -w -p tsconfig.json",
+    "package": "vsce package --no-dependencies"
+  },
+  "dependencies": {
+    "@ai-usage-bubble/core": "workspace:*",
+    "@ai-usage-bubble/db": "workspace:*",
+    "@ai-usage-bubble/providers": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.1",
+    "@types/vscode": "^1.95.0",
+    "@vscode/vsce": "^3.2.1",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.7.2"
+  }
+}

@@ -1,0 +1,2 @@
+{"timestamp":"2026-06-09T09:15:00.000Z","sessionId":"claude-session-1","cwd":"C:\\Users\\RAJU\\Documents\\Project_AITokenLife","message":{"model":"claude-3-5-sonnet","usage":{"input_tokens":12000,"output_tokens":3400,"cache_read_input_tokens":2000}},"contextWindow":200000}
+{"timestamp":"2026-06-09T09:18:00.000Z","sessionId":"claude-session-1","cwd":"C:\\Users\\RAJU\\Documents\\Project_AITokenLife","message":{"model":"claude-3-5-sonnet","usage":{"input_tokens":8000,"output_tokens":2100,"cache_creation_input_tokens":900}},"contextWindowUsedPercent":12.5}

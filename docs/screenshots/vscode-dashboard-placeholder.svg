@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">AI Usage Analytics VS Code dashboard placeholder</title>
+  <desc id="desc">Placeholder mockup for the VS Code sidebar dashboard.</desc>
+  <rect width="960" height="540" fill="#1e1e1e"/>
+  <rect x="0" y="0" width="74" height="540" fill="#181818"/>
+  <rect x="74" y="0" width="310" height="540" fill="#202020"/>
+  <rect x="104" y="42" width="250" height="74" rx="8" fill="#2a2a2a" stroke="#3f3f46"/>
+  <rect x="104" y="132" width="250" height="74" rx="8" fill="#2a2a2a" stroke="#3f3f46"/>
+  <rect x="104" y="222" width="250" height="210" rx="8" fill="#2a2a2a" stroke="#3f3f46"/>
+  <rect x="420" y="70" width="420" height="300" rx="8" fill="#252526" stroke="#3f3f46"/>
+  <text x="104" y="28" fill="#fafafa" font-family="Inter, Segoe UI, sans-serif" font-size="18" font-weight="700">AI Usage Analytics</text>
+  <text x="124" y="76" fill="#a1a1aa" font-family="Inter, Segoe UI, sans-serif" font-size="13">Today</text>
+  <text x="124" y="102" fill="#fafafa" font-family="Inter, Segoe UI, sans-serif" font-size="26" font-weight="700">124k tok</text>
+  <text x="124" y="166" fill="#a1a1aa" font-family="Inter, Segoe UI, sans-serif" font-size="13">Estimated cost</text>
+  <text x="124" y="192" fill="#fafafa" font-family="Inter, Segoe UI, sans-serif" font-size="26" font-weight="700">$2.40</text>
+  <text x="124" y="258" fill="#fafafa" font-family="Inter, Segoe UI, sans-serif" font-size="15" font-weight="700">Project leaderboard</text>
+  <rect x="124" y="286" width="190" height="8" rx="4" fill="#22d3ee"/>
+  <rect x="124" y="318" width="130" height="8" rx="4" fill="#22d3ee" opacity=".75"/>
+  <rect x="124" y="350" width="82" height="8" rx="4" fill="#22d3ee" opacity=".55"/>
+  <text x="450" y="112" fill="#71717a" font-family="Inter, Segoe UI, sans-serif" font-size="15">Screenshot placeholder</text>
+</svg>

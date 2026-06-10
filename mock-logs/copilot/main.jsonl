@@ -1,0 +1,2 @@
+{"timestamp":"2026-06-09T10:03:00.000Z","conversationId":"copilot-chat-1","workspaceFolder":"C:\\Users\\RAJU\\Documents\\Project_AITokenLife","model":"default","usage":{"prompt_tokens":1500,"completion_tokens":600,"total_tokens":2100}}
+2026-06-09T10:04:00.000Z info model=default session=copilot-chat-1 tokens=900

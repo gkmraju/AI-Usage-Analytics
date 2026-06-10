@@ -1,0 +1,13 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./packages/core" },
+    { "path": "./packages/providers" },
+    { "path": "./packages/db" },
+    { "path": "./packages/ui" },
+    { "path": "./apps/browser-extension" },
+    { "path": "./apps/local-service" },
+    { "path": "./apps/desktop-tauri" },
+    { "path": "./apps/vscode-extension" }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["warning", "currency", "rates"],
+  "properties": {
+    "warning": { "type": "string" },
+    "currency": { "type": "string" },
+    "rates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["provider", "model", "inputPerMillion", "outputPerMillion", "cachedPerMillion", "monthlyQuotaTokens", "dailyBudget"],
+        "properties": {
+          "provider": { "type": "string" },
+          "model": { "type": "string" },
+          "inputPerMillion": { "type": "number" },
+          "outputPerMillion": { "type": "number" },
+          "cachedPerMillion": { "type": "number" },
+          "monthlyQuotaTokens": { "type": "number" },
+          "dailyBudget": { "type": "number" }
+        }
+      }
+    }
+  }
+}
