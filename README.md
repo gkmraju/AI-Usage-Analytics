@@ -81,12 +81,29 @@ ai-usage-analytics/
 
 ```bash
 corepack enable
-pnpm install
+pnpm install --frozen-lockfile
 pnpm typecheck
 pnpm test
 ```
 
 If `pnpm` is not globally available, use `corepack pnpm <command>`.
+
+## Validation
+
+Run the same project gates used by pull-request CI:
+
+```bash
+pnpm install --frozen-lockfile
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm compile:vscode
+```
+
+The workspace build covers the local service, shared packages, browser
+extension, and Tauri web frontend. `compile:vscode` validates the VS Code
+extension separately; building the native Tauri installer still requires the
+platform-specific Rust and WebView prerequisites described below.
 
 ## Run Realtime Dashboard In Any Browser
 
